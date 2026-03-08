@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matriz de Tipificación - Mundo</title>
+    <style>
+        /* Paleta de colores Pastel y Educativa */
+        :root {
+            --bg-main: #f4f7f9; /* Fondo gris/azul muy suave */
+            --text-dark: #2c3e50;
+            --text-muted: #546e7a;
+            --white: #ffffff;
+            
+            /* Colores por categoría (Fondo, Borde, Texto) */
+            --cat-efectivo-bg: #d4edda;
+            --cat-efectivo-border: #c3e6cb;
+            --cat-efectivo-text: #155724;
+
+            --cat-noefectivo-bg: #f8d7da;
+            --cat-noefectivo-border: #f5c6cb;
+            --cat-noefectivo-text: #721c24;
+
+            --cat-nocontacto-bg: #fff3cd;
+            --cat-nocontacto-border: #ffeeba;
+            --cat-nocontacto-text: #856404;
+
+            --cat-empresa-bg: #e2d9f3;
+            --cat-empresa-border: #d6c8eb;
+            --cat-empresa-text: #3b2b5c;
+
+            --cat-cobertura-bg: #ffe4d6;
+            --cat-cobertura-border: #ffd6c4;
+            --cat-cobertura-text: #8a3a19;
+
+            --cat-transferencia-bg: #d1ecf1;
+            --cat-transferencia-border: #bee5eb;
+            --cat-transferencia-text: #0c5460;
+        }
+
+        body {
+            font-family: 'Nunito', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Encabezado expandido al 100% */
+        .header-section {
+            width: 100%;
+            background: linear-gradient(135deg, #a8c0ff 0%, #3f2b96 100%);
+            padding: 40px 20px;
+            box-sizing: border-box;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            margin: 0 0 10px 0;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        p.subtitle {
+            margin: 0 0 25px 0;
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        /* Buscador Didáctico */
+        .search-container {
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 18px 25px;
+            font-size: 16px;
+            border: 2px solid transparent;
+            border-radius: 50px;
+            background-color: var(--white);
+            color: var(--text-dark);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            outline: none;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .search-input:focus {
+            border: 2px solid #a8c0ff;
+            box-shadow: 0 8px 25px rgba(168, 192, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        /* Contenedor principal de contenido */
+        .main-content {
+            width: 100%;
+            max-width: 1400px; /* Cubre gran parte de la pantalla */
+            padding: 0 30px 40px 30px;
+            box-sizing: border-box;
+            flex-grow: 1;
+        }
+
+        /* Filtros */
+        .filters {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 40px;
+        }
+
+        .filter-btn {
+            background: var(--white);
+            color: var(--text-muted);
+            border: 2px solid transparent;
+            padding: 10px 22px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            font-family: inherit;
+        }
+
+        .filter-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Colores dinámicos para los botones activos */
+        .filter-btn.active[data-category="Todos"] { background: var(--text-dark); color: white; }
+        .filter-btn.active[data-category="No Contacto"] { background: var(--cat-nocontacto-bg); border-color: var(--cat-nocontacto-border); color: var(--cat-nocontacto-text); }
+        .filter-btn.active[data-category="Cliente Efectivo"] { background: var(--cat-efectivo-bg); border-color: var(--cat-efectivo-border); color: var(--cat-efectivo-text); }
+        .filter-btn.active[data-category="Cliente No Efectivo"] { background: var(--cat-noefectivo-bg); border-color: var(--cat-noefectivo-border); color: var(--cat-noefectivo-text); }
+        .filter-btn.active[data-category="Empresa"] { background: var(--cat-empresa-bg); border-color: var(--cat-empresa-border); color: var(--cat-empresa-text); }
+        .filter-btn.active[data-category="Cobertura"] { background: var(--cat-cobertura-bg); border-color: var(--cat-cobertura-border); color: var(--cat-cobertura-text); }
+        .filter-btn.active[data-category="Transferencia"] { background: var(--cat-transferencia-bg); border-color: var(--cat-transferencia-border); color: var(--cat-transferencia-text); }
+
+        /* Cuadrícula de Tarjetas */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        /* Tarjetas de Apuntes (Estilo Post-it/Fichas Educativas) */
+        .card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.04);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border-top: 6px solid #ccc; /* Se sobrescribe con JS */
+            animation: fadeIn 0.4s ease-out forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            margin: 0 0 12px 0;
+            font-size: 18px;
+            color: var(--text-dark);
+            font-weight: 800;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 14.5px;
+            line-height: 1.6;
+        }
+
+        /* Etiquetas de categoría dentro de la tarjeta */
+        .category-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            align-self: flex-start;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+            font-size: 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Clases de colores pastel inyectadas por JS */
+        .theme-efectivo { border-top-color: var(--cat-efectivo-text); }
+        .theme-efectivo .category-badge { background-color: var(--cat-efectivo-bg); color: var(--cat-efectivo-text); border: 1px solid var(--cat-efectivo-border); }
+        
+        .theme-noefectivo { border-top-color: var(--cat-noefectivo-text); }
+        .theme-noefectivo .category-badge { background-color: var(--cat-noefectivo-bg); color: var(--cat-noefectivo-text); border: 1px solid var(--cat-noefectivo-border); }
+        
+        .theme-nocontacto { border-top-color: var(--cat-nocontacto-text); }
+        .theme-nocontacto .category-badge { background-color: var(--cat-nocontacto-bg); color: var(--cat-nocontacto-text); border: 1px solid var(--cat-nocontacto-border); }
+        
+        .theme-empresa { border-top-color: var(--cat-empresa-text); }
+        .theme-empresa .category-badge { background-color: var(--cat-empresa-bg); color: var(--cat-empresa-text); border: 1px solid var(--cat-empresa-border); }
+        
+        .theme-cobertura { border-top-color: var(--cat-cobertura-text); }
+        .theme-cobertura .category-badge { background-color: var(--cat-cobertura-bg); color: var(--cat-cobertura-text); border: 1px solid var(--cat-cobertura-border); }
+        
+        .theme-transferencia { border-top-color: var(--cat-transferencia-text); }
+        .theme-transferencia .category-badge { background-color: var(--cat-transferencia-bg); color: var(--cat-transferencia-text); border: 1px solid var(--cat-transferencia-border); }
+
+    </style>
+</head>
+<body>
+
+    <div class="header-section">
+        <h1>📚 Matriz de Tipificación Interactiva</h1>
+        <p class="subtitle">Encuentra la clasificación correcta para tu llamada en segundos.</p>
+        
+        <div class="search-container">
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Escribe una palabra clave, problema o nombre de tipificación...">
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="filters">
+            <button class="filter-btn active" data-category="Todos">Mostrar Todos</button>
+            <button class="filter-btn" data-category="No Contacto">📵 No Contacto</button>
+            <button class="filter-btn" data-category="Cliente Efectivo">✅ Efectivo</button>
+            <button class="filter-btn" data-category="Cliente No Efectivo">❌ No Efectivo</button>
+            <button class="filter-btn" data-category="Empresa">🏢 Empresa</button>
+            <button class="filter-btn" data-category="Cobertura">🗺️ Cobertura</button>
+            <button class="filter-btn" data-category="Transferencia">🔄 Transferencia</button>
+        </div>
+
+        <div class="grid" id="cardContainer">
+            <!-- Las tarjetas se inyectan aquí -->
+        </div>
+    </div>
+
+    <script>
+        // Configuración de categorías con sus temas y emojis
+        const categoriasInfo = {
+            "No Contacto": { class: "theme-nocontacto", emoji: "📵" },
+            "Cliente Efectivo": { class: "theme-efectivo", emoji: "✅" },
+            "Cliente No Efectivo": { class: "theme-noefectivo", emoji: "❌" },
+            "Empresa": { class: "theme-empresa", emoji: "🏢" },
+            "Cobertura": { class: "theme-cobertura", emoji: "🗺️" },
+            "Transferencia": { class: "theme-transferencia", emoji: "🔄" }
+        };
+
+        const tipificaciones = [
+            // NO CONTACTO
+            { titulo: "NO CONTESTA", categoria: "No Contacto", desc: "No responde a la llamada, se escucha tono de llamada. Se intenta llamar en diferentes franjas horarias. En Inbound únicamente cuando se hace devolución de llamada." },
+            { titulo: "BUSY", categoria: "No Contacto", desc: "Al realizar la marcación se escucha tono de ocupado. En Inbound únicamente cuando se hace devolución de llamada." },
+            { titulo: "BUZON DE VOZ", categoria: "No Contacto", desc: "Teléfono apagado, remite a buzón de voz. En Inbound únicamente cuando se hace devolución de llamada." },
+            { titulo: "NO PITCH NO PRICE", categoria: "No Contacto", desc: "Se utiliza cuando al ingresar la llamada no hay respuesta por parte del cliente. Llamada 'muda'." },
+            
+            // CLIENTE EFECTIVO
+            { titulo: "SALE MADE", categoria: "Cliente Efectivo", desc: "Cliente potencial, venta en borrador. Venta que debe pasar por aseguramiento y firma del BackOffice para su confirmación o estados de envío." },
+            { titulo: "VENTA", categoria: "Cliente Efectivo", desc: "Grabación comercial realizada, se concretó la venta. Cliente realiza por medio del link de validación su biometría correspondiente. No requiere confirmación de BackOffice." },
+            { titulo: "POTENCIAL VOLVER A LLAMAR", categoria: "Cliente Efectivo", desc: "Se debe volver a llamar al cliente para realizar ofrecimiento. O el cliente solicita que lo llamen nuevamente. O si se cae la llamada durante la conversación." },
+            
+            // CLIENTE NO EFECTIVO
+            { titulo: "DESCONFIA DE LA LLAMADA", categoria: "Cliente No Efectivo", desc: "Cliente no cree que lo estemos llamando de Mundo y no acepta información (le podemos indicar enviar info a través de correo). Número Equivocado." },
+            { titulo: "OFERTA POCO ATRACTIVA", categoria: "Cliente No Efectivo", desc: "Inconformidad con el plan ofrecido, compañía actual paga un valor más económico al que le ofrecemos." },
+            { titulo: "PLAN ACTUAL CON MEJOR BENEFICIO", categoria: "Cliente No Efectivo", desc: "Su compañía actual le ofrece un plan con mejores beneficios. El cliente busca servicios que no tenemos (ejemplo: 5G, SIM Virtual, roaming)." },
+            { titulo: "MENOR DE EDAD", categoria: "Cliente No Efectivo", desc: "Responde a la llamada un menor de edad. Se debe solicitar hablar con un adulto responsable, si no se logra, se debe volver a llamar." },
+            { titulo: "PROBLEMAS DE FACTURACION", categoria: "Cliente No Efectivo", desc: "Cliente con algún inconveniente a nivel de factura y no se le puede activar ningún servicio. Cliente Posee Morosidad." },
+            { titulo: "CORTA LLAMADA", categoria: "Cliente No Efectivo", desc: "Ingresa la llamada el ejecutivo realiza la presentación inicial y el cliente corta. (Llamadas de menos de 20 segundos)." },
+            { titulo: "DEAD AIR", categoria: "Cliente No Efectivo", desc: "Se utiliza para aquellos casos en donde el cliente que se llama ha Fallecido." },
+            { titulo: "EXIGE NO SER VUELTO A LLAMAR", categoria: "Cliente No Efectivo", desc: "Cliente solicita no recibir más llamadas de Mundo. Cliente molesto por las llamadas que recibe de forma constante." },
+            { titulo: "MOVIL QUIERE PORTABILIDAD", categoria: "Cliente No Efectivo", desc: "Cliente con problemas para realizar portabilidad (tiene deuda o no es titular o número inactivo). Ofrecer número nuevo." },
+            { titulo: "MOVIL SE PORTO A OTRA CIA", categoria: "Cliente No Efectivo", desc: "No cumple con el plazo que se solicita para poder realizar portabilidad. (se puede ofrecer línea nueva)." },
+            { titulo: "MOVIL MALA COBERTURA", categoria: "Cliente No Efectivo", desc: "No acepta oferta móvil por NO tener buena señal en su sector." },
+            { titulo: "MOVIL QUIERE EQUIPO", categoria: "Cliente No Efectivo", desc: "No acepta contratar debido a que quiere adquirir un equipo asociado al plan." },
+            { titulo: "CLIENTE MOLESTO CON LA COMPAÑÍA", categoria: "Cliente No Efectivo", desc: "No acepta contratar por mala experiencia con Mundo, se encuentra molesto con la empresa." },
+            { titulo: "NOT INTERESTED", categoria: "Cliente No Efectivo", desc: "Cliente no interesado en Oferta entregada y no da explicaciones o motivos. En Inbound y Outbound se tipifica cuando ya es cliente Mundo." },
+            
+            // EMPRESA
+            { titulo: "CALL TRANSFERED COMPANY", categoria: "Empresa", desc: "Llamada transferida a otra área. Es cliente Empresarial (se direcciona al 600 9100 200) o cliente Emprendedor (se escala por el forms)." },
+
+            // COBERTURA
+            { titulo: "SIN FACTIBILIDAD, FUERA DE MUNDO", categoria: "Cobertura", desc: "Domicilio sin factibilidad técnica o se encuentra fuera de la zona de cobertura de Mundo." },
+            { titulo: "SIN FACTIBILIDAD CARGADO", categoria: "Cobertura", desc: "Domicilio cargado, prontamente se habilitará. Recordar guardar el número para volver llamar al cliente cuando se habilite." },
+            { titulo: "SIN FACTIBILIDAD OCUPADO", categoria: "Cobertura", desc: "Domicilio en estado ocupado por otro MCT. IMPORTANTE: NO MENCIONAR AL CLIENTE 'OCUPADO'." },
+
+            // TRANSFERENCIA
+            { titulo: "CALL TRANSFERRED AREA COMERCIAL", categoria: "Transferencia", desc: "Clientes que consultan por temas comerciales. Ejemplo: facturación, emisión de boletas, cambio de plan, clientes sin instalación." },
+            { titulo: "CALL TRANSFERRED AREA TECNICA", categoria: "Transferencia", desc: "Clientes que consultan por temas técnicos. Ejemplo: problema con sus servicios, solicitud de visita técnica, entre otros." }
+        ];
+
+        const container = document.getElementById('cardContainer');
+        const searchInput = document.getElementById('searchInput');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+
+        let currentCategory = 'Todos';
+
+        function renderCards(data) {
+            container.innerHTML = '';
+            
+            if (data.length === 0) {
+                container.innerHTML = '<div class="no-results">🤔 No se encontraron tipificaciones que coincidan con tu búsqueda.</div>';
+                return;
+            }
+
+            data.forEach(item => {
+                const infoCat = categoriasInfo[item.categoria];
+                const card = document.createElement('div');
+                card.className = `card ${infoCat.class}`;
+                
+                card.innerHTML = `
+                    <div class="category-badge">
+                        ${infoCat.emoji} ${item.categoria}
+                    </div>
+                    <h3>${item.titulo}</h3>
+                    <p>${item.desc}</p>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function applyFilters() {
+            const searchTerm = searchInput.value.toLowerCase().trim();
+
+            const filtrados = tipificaciones.filter(item => {
+                const matchesCategory = (currentCategory === 'Todos') || (item.categoria === currentCategory);
+                const matchesSearch = item.titulo.toLowerCase().includes(searchTerm) || 
+                                      item.desc.toLowerCase().includes(searchTerm);
+                
+                return matchesCategory && matchesSearch;
+            });
+
+            renderCards(filtrados);
+        }
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                filterButtons.forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                
+                currentCategory = e.target.getAttribute('data-category');
+                applyFilters();
+            });
+        });
+
+        searchInput.addEventListener('input', applyFilters);
+
+        // Inicializar
+        renderCards(tipificaciones);
+    </script>
+
+</body>
+</html>
